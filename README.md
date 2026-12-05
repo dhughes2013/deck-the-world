@@ -28,15 +28,19 @@ Then visit http://localhost:8000. The game also works on GitHub Pages as-is.
 | Switch ride | `V` | **Ride** button |
 | Mute | `N` | Pause menu |
 
-Progress saves to `localStorage`. Decorations keep making Cheer while you're away (up to 2 hours).
+Progress saves to `localStorage`. Decorations keep making Cheer while you're away (up to 2 hours), but most Cheer comes from decorating.
 
 ## How it works
 
-- **Cheer** is the only currency. Every decoration you hang makes Cheer every second, and hanging the next one costs Cheer.
-- The **hotbar** holds five kinds of decoration: Lights, Greenery, Tree, Trimmings and Snowman. Each empty spot is a dashed ring in the colour of the kind it needs, so you pick the matching one and click.
-- House, shop and tower lights go all the way round the building.
+- **Decorating is free.** Pick a decoration from the hotbar (Lights, Greenery, Tree, Trimmings, Snowman), aim at a dashed ring of the same colour and click. Each decoration pays **Cheer** on the spot, keeps glowing for a little Cheer every second, and finishing a whole place pays a bonus.
+- **Cheer buys equipment** in the shop:
+  - **Gear** opens up new kinds of spot: a Snow Shovel for snowmen, a Ladder for rooflines and shopfronts, a Cherry Picker for skyscrapers, a Light Cannon for far-off villages, and the flying Reindeer Sleigh to reach the globe. Spots you can't do yet show a faint ring and tell you what you need.
+  - **Rides**: a bicycle and a sleigh (and the reindeer sleigh) for getting around.
+  - **Boosts**: Carol Singers and the Hot Cocoa Stand multiply all Cheer, and the Decorating Belt hangs extra matching decorations nearby with every click.
+- **Shooting stars** fly past now and then. Catch one for a Christmas frenzy (7x Cheer for 30 seconds) or a lucky burst.
+- **Badges** for milestones each add 4% to all Cheer.
 - **People** live here: cooking at home, walking the street, skating on the town rink. Say hi for a little Cheer.
-- The **shop** sells two Cheer multipliers and three rides: a bicycle, a sleigh, and finally a reindeer-drawn sleigh. Rides are for getting around the bigger places; you still decorate by hand.
+- **Next Christmas**: when the whole world is lit, you can start over in your room with Christmas Spirit, a permanent Cheer bonus that grows with how much Cheer you made.
 
 ## Project layout
 
@@ -63,7 +67,9 @@ All balance lives in the `AREAS` and `UPGRADES` tables at the top of `src/econom
 PACING=1 npm test
 ```
 
-The pacing test has a simple bot play the whole game and prints the minute it finishes each area. It currently finishes in about an hour. A real player, who has to travel and aim, takes longer.
+The pacing test has a bot play the whole game, taking a few seconds per decoration for walking and aiming, and fails if it spends more than 5% of its time with nothing to do. It currently finishes in about 13 minutes with no waiting; real players take longer.
+
+Gear prices are set just under the Cheer a player has when they first need that gear, so it always feels within reach. If you add spots, keep `SPOTS` in `tests/economy.test.js` in step with `src/world.js`.
 
 To add spots, call `W.addSlot(area, {...})` in `src/world.js` and raise that area's `slots` in `AREAS`. The world builder throws if the counts don't match.
 

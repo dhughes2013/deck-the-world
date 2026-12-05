@@ -168,3 +168,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* economy v3: frenzy, gear you still need, badges */
+.tag-cheer.frenzy { background: var(--cranberry); color: var(--snow); }
+.tag-cheer.frenzy small { color: var(--snow); }
+.shop-h small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+.item.need { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232, 182, 76, .35); }
+.item .tagline { margin-left: 8px; font-family: var(--body); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cranberry); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.badge { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r); border: 1.5px dashed var(--paper-2); color: var(--ink-soft); font-size: 12px; }
+.badge b { font-family: var(--display); font-size: 14px; color: var(--ink-soft); }
+.badge.got { border-style: solid; border-color: var(--gold); background: var(--snow); }
+.badge.got b { color: var(--ink); }
+#shop-spirit { margin-left: 8px; color: var(--cranberry); font-weight: 700; }
+.lede.small { font-size: 15px; }
