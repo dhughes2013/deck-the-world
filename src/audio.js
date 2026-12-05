@@ -26,14 +26,16 @@ function tone(freq, start, dur, type = 'sine', vol = 0.5) {
 
 export const sfx = {
   unlock: ensure,
-  craft() { tone(880 + Math.random() * 120, 0, 0.08, 'triangle', 0.18); },
+  pick() { tone(660, 0, 0.06, 'triangle', 0.15); },
   hang() { [1046, 1318, 1568].forEach((f, i) => tone(f, i * 0.06, 0.5, 'sine', 0.35)); },
-  crew() { tone(1568, 0, 0.25, 'sine', 0.12); },
+  greet() { tone(784, 0, 0.18, 'triangle', 0.3); tone(1046, 0.12, 0.3, 'triangle', 0.3); },
   buy() { tone(523, 0, 0.12, 'square', 0.12); tone(784, 0.08, 0.2, 'square', 0.12); },
   deny() { tone(180, 0, 0.15, 'sawtooth', 0.12); },
-  zone() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.6, 'triangle', 0.3)); },
+  door() { tone(140, 0, 0.25, 'triangle', 0.3); tone(110, 0.1, 0.35, 'triangle', 0.25); },
+  area() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.6, 'triangle', 0.3)); },
+  bikeBell() { tone(2093, 0, 0.5, 'sine', 0.25); tone(2637, 0.09, 0.6, 'sine', 0.25); },
+  sleighBells() { for (let i = 0; i < 3; i++) tone(3000 + Math.random() * 1200, i * 0.05, 0.12, 'sine', 0.07); },
   jingle() {
-    // E E E, E E E, E G C D E
     const n = [659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659];
     n.forEach((f, i) => f && tone(f, i * 0.18, 0.3, 'triangle', 0.35));
   },
