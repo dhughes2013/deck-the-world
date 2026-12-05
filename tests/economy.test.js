@@ -2,87 +2,113 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../src/economy.js';
 
-test('new game starts in the room with nothing', () => {
+const toolFor = type => E.TOOLS.findIndex(t => t.id === E.TYPE_TOOL[type]);
+
+test('new game starts with a little cheer and nothing decorated', () => {
   const s = E.newState();
-  assert.equal(s.zone, 0);
-  assert.equal(E.frontierZone(s), 0);
+  assert.equal(s.cheer, E.START_CHEER);
+  assert.equal(E.frontier(s), 0);
   assert.equal(E.worldProgress(s), 0);
-  assert.equal(E.craftPerClick(s), 1);
+  assert.equal(E.cheerPerSec(s), 0);
+  assert.ok(s.cheer >= E.slotCost(s, 0), 'can afford the first spot');
 });
 
-test('hanging needs enough decorations and pays a cheer bonus', () => {
+test('decorating costs cheer, needs the right tool, and earns cheer per second', () => {
   const s = E.newState();
-  assert.equal(E.hang(s, 0, 0), null);
-  while (s.decorations < E.slotCost(s, 0)) E.craft(s);
-  const r = E.hang(s, 0, 0);
-  assert.ok(r);
-  assert.equal(s.decorations, 0);
+  s.tool = toolFor('tree');
+  assert.deepEqual(E.hang(s, 0, 0, 'lights'), { ok: false, why: 'tool' });
+  s.tool = toolFor('lights');
+  const before = s.cheer;
+  const r = E.hang(s, 0, 0, 'lights');
+  assert.ok(r.ok);
+  assert.equal(s.cheer, before - r.cost);
+  assert.ok(E.cheerPerSec(s) > 0);
+  assert.equal(E.hang(s, 0, 0, 'lights').why, 'done');
+  s.cheer = 0;
+  assert.equal(E.hang(s, 0, 1, 'lights').why, 'cheer');
+  E.tick(s, 10);
   assert.ok(s.cheer > 0);
-  assert.equal(E.hang(s, 0, 0), null, 'cannot hang the same slot twice');
 });
 
-test('later zones stay locked until earlier ones are fully decorated', () => {
+test('later areas stay locked until earlier ones are fully decorated', () => {
   const s = E.newState();
-  s.decorations = 1e9;
-  assert.equal(E.hang(s, 1, 0), null);
-  for (let i = 0; i < E.ZONES[0].slots; i++) assert.ok(E.hang(s, 0, i));
-  assert.equal(E.frontierZone(s), 1);
-  assert.ok(E.hang(s, 1, 0));
+  s.cheer = 1e12;
+  assert.equal(E.hang(s, 1, 0).why, 'locked');
+  for (let i = 0; i < E.AREAS[0].slots; i++) assert.ok(E.hang(s, 0, i).ok);
+  assert.equal(E.frontier(s), 1);
+  assert.ok(E.hang(s, 1, 0).ok);
 });
 
-test('upgrades cost cheer, scale up, and respect unlocks', () => {
+test('greeting gives a burst of cheer that scales with income', () => {
   const s = E.newState();
-  s.cheer = 1e6;
-  assert.equal(E.buy(s, 'crew'), false, 'crew unlocks in the house');
-  const c0 = E.upgradeCost(s, 'scissors');
-  assert.ok(E.buy(s, 'scissors'));
-  assert.ok(E.upgradeCost(s, 'scissors') > c0);
-  assert.equal(E.craftPerClick(s), 2);
+  const c0 = s.cheer;
+  assert.equal(E.greet(s), E.GREET_MIN);
+  assert.equal(s.cheer, c0 + E.GREET_MIN);
+  s.filled[2].fill(true);
+  assert.equal(E.greetValue(s), E.cheerPerSec(s) * E.GREET_SECONDS);
+  s.upgrades.carols = 1;
+  assert.equal(E.greetValue(s), 28 * E.AREAS[2].cps * 1.5 * E.GREET_SECONDS);
 });
 
-test('crew hangs on the frontier zone over time', () => {
+test('vehicles are one-time purchases you can switch between', () => {
   const s = E.newState();
-  s.filled[0].fill(true);
-  s.upgrades.crew = 1;
-  s.decorations = 1e6;
-  const hung = E.tick(s, E.CREW_BASE_INTERVAL * 3 + 0.1);
-  assert.equal(hung.length, 3);
-  assert.ok(hung.every(h => h.zi === 1));
+  s.cheer = 1e9;
+  assert.equal(E.buy(s, 'bike'), false, 'bike unlocks in the neighborhood');
+  s.filled[0].fill(true); s.filled[1].fill(true);
+  assert.ok(E.buy(s, 'bike'));
+  assert.equal(s.vehicle, 'bike');
+  assert.equal(E.buy(s, 'bike'), false, 'cannot buy twice');
+  for (let i = 0; i < 10; i++) E.buy(s, 'carols');
+  assert.equal(s.upgrades.carols, E.upgradeMax('carols'), 'boosts have a level cap');
+  assert.equal(E.nextVehicle(s), 'foot');
+  assert.equal(E.nextVehicle(s), 'bike');
+  assert.equal(E.ride(s, 'reindeer'), false);
+  assert.ok(E.vehicleSpeed('bike') > E.vehicleSpeed('foot'));
+});
+
+test('every spot type maps to a hotbar tool', () => {
+  for (const [type, tool] of Object.entries(E.TYPE_TOOL)) assert.ok(E.TOOLS.some(t => t.id === tool), type);
 });
 
 test('save round-trips and tolerates junk', () => {
   const s = E.newState();
-  s.decorations = 42; s.filled[0][2] = true; s.upgrades.elf = 3;
+  s.cheer = 42; s.filled[0][2] = true; s.upgrades.carols = 3; s.vehicle = 'reindeer';
   const back = E.deserialize(E.serialize(s));
-  assert.equal(back.decorations, 42);
+  assert.equal(back.cheer, 42);
   assert.equal(back.filled[0][2], true);
-  assert.equal(back.upgrades.elf, 3);
-  assert.equal(E.deserialize('not json').decorations, 0);
-  assert.equal(E.deserialize('{"v":99}').decorations, 0);
+  assert.equal(back.upgrades.carols, 3);
+  assert.equal(back.vehicle, 'foot', 'cannot ride what you do not own');
+  assert.equal(E.deserialize('not json').cheer, E.START_CHEER);
+  assert.equal(E.deserialize('{"v":1}').cheer, E.START_CHEER);
 });
 
-test('game is finishable by a simple greedy bot in a sane amount of time', () => {
-  // Bot: clicks 4x/sec, hangs whenever possible, buys cheapest unlocked upgrade.
+test('game is finishable by hand in a sane amount of time', () => {
+  // Bot: decorates a spot when it can afford it (one every 4s at most, to
+  // stand in for walking and aiming), greets someone every 12s once out of
+  // the bedroom, and buys the cheapest upgrade when it costs under 5 spots.
   const s = E.newState(0);
-  const dt = 0.25;
-  let t = 0;
+  const dt = 0.5;
+  let t = 0, last = 0, hangAt = 0, greetAt = 0;
   const marks = [];
-  let last = 0;
   while (!E.isFinished(s) && t < 12 * 3600) {
-    E.craft(s);
     E.tick(s, dt);
-    const zi = E.frontierZone(s);
-    const si = s.filled[zi].indexOf(false);
-    if (si >= 0) E.hang(s, zi, si);
-    const f = E.frontierZone(s);
-    if (f !== last) { marks.push([E.ZONES[last].id, +(t / 60).toFixed(1)]); last = f; }
-    const opts = E.UPGRADES.filter(u => E.upgradeUnlocked(s, u.id)).sort((a, b) => E.upgradeCost(s, a.id) - E.upgradeCost(s, b.id));
-    if (opts[0]) E.buy(s, opts[0].id);
+    const ai = E.frontier(s);
+    if (ai >= 1 && t >= greetAt) { E.greet(s); greetAt = t + 12; }
+    const opts = E.UPGRADES.filter(u => E.upgradeUnlocked(s, u.id) && !E.upgradeMaxed(s, u.id))
+      .sort((a, b) => E.upgradeCost(s, a.id) - E.upgradeCost(s, b.id));
+    if (opts[0] && E.upgradeCost(s, opts[0].id) < E.slotCost(s, ai) * 5) E.buy(s, opts[0].id);
+    if (t >= hangAt) {
+      const si = s.filled[ai].indexOf(false);
+      if (si >= 0 && E.hang(s, ai, si).ok) hangAt = t + 4;
+    }
+    const f = E.frontier(s);
+    if (f !== last) { marks.push([E.AREAS[last].id, +(t / 60).toFixed(1)]); last = f; }
     t += dt;
   }
-  if (process.env.PACING) console.log('zone complete at minute:', marks);
+  if (process.env.PACING) console.log('area complete at minute:', marks, 'finished at', +(t / 60).toFixed(1));
   assert.ok(E.isFinished(s), `not finished after ${Math.round(t / 60)} minutes`);
-  assert.ok(t > 20 * 60, 'should not be trivially short');
+  assert.ok(t > 30 * 60, 'should not be trivially short');
+  assert.ok(t < 150 * 60, 'should not drag on for hours');
 });
 
 test('fmt', () => {
