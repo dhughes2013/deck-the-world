@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Deck the World</title>
+  <meta name="description" content="The whole world is late for Christmas. Santa won't come until every corner is decorated. Start in your room.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..900,100&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="view" aria-label="First-person view"></canvas>
+
+  <div id="hud" hidden>
+    <div class="tags">
+      <div class="tag" id="tag-dec"><span class="tag-k">Decorations</span><b id="dec">0</b><small id="dec-rate"></small></div>
+      <div class="tag tag-cheer"><span class="tag-k">Cheer</span><b id="cheer">0</b><small id="cheer-rate"></small></div>
+    </div>
+
+    <div class="where">
+      <div class="where-zone"><span id="zone-name">Your Room</span> <span id="zone-count" class="num">0/6</span></div>
+      <div class="ribbon" role="progressbar" aria-label="World decorated" aria-valuemin="0" aria-valuemax="100" id="world-bar">
+        <i id="world-fill"></i>
+      </div>
+      <div class="where-world"><span id="world-pct">0%</span> of the world decorated</div>
+    </div>
+
+    <div class="keys" id="keys">
+      <span><kbd>Click</kbd> hang / craft</span><span><kbd>F</kbd> craft</span><span><kbd>E</kbd> workshop</span><span><kbd>M</kbd> map</span>
+    </div>
+
+    <div id="crosshair" aria-hidden="true"></div>
+    <div id="prompt" aria-live="polite"></div>
+    <div id="toasts" aria-live="polite"></div>
+
+    <div class="touch-buttons" id="touch-buttons">
+      <button id="btn-craft" class="round big">Craft</button>
+      <button id="btn-shop" class="round">Workshop</button>
+      <button id="btn-map" class="round">Map</button>
+    </div>
+    <div id="joy" aria-hidden="true"><i></i></div>
+  </div>
+
+  <section id="title" class="sheet">
+    <div class="card title-card">
+      <p class="eyebrow">December 24th. Nothing is up.</p>
+      <h1>Deck the<br><em>World</em></h1>
+      <p class="lede">The whole world forgot about Christmas, and Santa won't come until every last corner is decorated. You've got a pair of scissors and some paper. Start with your room.</p>
+      <div class="actions">
+        <button id="btn-start" class="primary">Start in your room</button>
+        <button id="btn-new" class="ghost" hidden>New game</button>
+      </div>
+      <ul class="howto">
+        <li><kbd>WASD</kbd> walk &nbsp;<kbd>Mouse</kbd> look &nbsp;<kbd>Shift</kbd> hurry</li>
+        <li>Aim at a <span class="dash">dashed ring</span> and <kbd>Click</kbd> to hang a decoration. Click anywhere else to craft one.</li>
+        <li>Decorations make <strong>Cheer</strong>. Spend it in the <kbd>E</kbd> workshop on elves and tools.</li>
+        <li>Decorate everything in an area to open the way out.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="pause" class="sheet" hidden>
+    <div class="card small">
+      <h2>Paused</h2>
+      <p>Your elves keep working while you're gone.</p>
+      <div class="actions"><button id="btn-resume" class="primary">Keep decorating</button><button id="btn-mute" class="ghost">Sound: on</button></div>
+    </div>
+  </section>
+
+  <section id="workshop" class="sheet side" hidden>
+    <div class="card panel">
+      <header><h2>Workshop</h2><button class="x" data-close aria-label="Close workshop">×</button></header>
+      <p class="sub">Cheer: <b id="shop-cheer">0</b></p>
+      <ul id="shop-list"></ul>
+    </div>
+  </section>
+
+  <section id="map" class="sheet" hidden>
+    <div class="card panel">
+      <header><h2>Where to?</h2><button class="x" data-close aria-label="Close map">×</button></header>
+      <ol id="map-list"></ol>
+    </div>
+  </section>
+
+  <section id="ending" class="sheet" hidden>
+    <div class="card title-card">
+      <p class="eyebrow">Ho ho ho.</p>
+      <h1>Santa's<br><em>on his way</em></h1>
+      <p class="lede" id="ending-text"></p>
+      <div class="actions"><button id="btn-roam" class="primary">Keep looking around</button><button id="btn-again" class="ghost">Start a new Christmas</button></div>
+    </div>
+  </section>
+
+  <div id="fade"></div>
+  <noscript><p class="noscript">Deck the World needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
