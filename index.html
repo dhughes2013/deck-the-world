@@ -60,8 +60,9 @@
       </div>
       <ul class="howto">
         <li><kbd>WASD</kbd> walk &nbsp;<kbd>Mouse</kbd> look &nbsp;<kbd>Shift</kbd> hurry</li>
-        <li>Pick a decoration with <kbd>1</kbd>–<kbd>5</kbd>, aim at a <span class="dash">dashed ring</span> of the same colour, and <kbd>Click</kbd>.</li>
-        <li>Every decoration makes <strong>Cheer</strong>. Say hi to people for a little extra.</li>
+        <li>Pick a decoration with <kbd>1</kbd>–<kbd>5</kbd>, aim at a <span class="dash">dashed ring</span> of the same colour, and <kbd>Click</kbd>. Decorating is free.</li>
+        <li>Every decoration earns <strong>Cheer</strong>. Spend it in the shop (<kbd>E</kbd>) on gear for new spots, rides and boosts.</li>
+        <li>Say hi to people, and catch shooting stars when they fly by.</li>
         <li>Finish a place and the way onward opens. It's one world: just keep walking.</li>
       </ul>
     </div>
@@ -78,7 +79,7 @@
   <section id="shop" class="sheet side" hidden>
     <div class="card panel">
       <header><h2>Shop</h2><button class="x" data-close aria-label="Close shop">×</button></header>
-      <p class="sub">Cheer: <b id="shop-cheer">0</b></p>
+      <p class="sub">Cheer: <b id="shop-cheer">0</b> <span id="shop-spirit"></span></p>
       <ul id="shop-list"></ul>
     </div>
   </section>
@@ -88,7 +89,8 @@
       <p class="eyebrow">Ho ho ho.</p>
       <h1>Santa's<br><em>on his way</em></h1>
       <p class="lede" id="ending-text"></p>
-      <div class="actions"><button id="btn-roam" class="primary">Keep looking around</button><button id="btn-again" class="ghost">Start a new Christmas</button></div>
+      <p class="lede small" id="ending-spirit"></p>
+      <div class="actions"><button id="btn-roam" class="primary">Keep looking around</button><button id="btn-again" class="ghost">Start next Christmas</button></div>
     </div>
   </section>
 

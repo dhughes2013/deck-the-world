@@ -35,6 +35,7 @@ export const sfx = {
   area() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.6, 'triangle', 0.3)); },
   bikeBell() { tone(2093, 0, 0.5, 'sine', 0.25); tone(2637, 0.09, 0.6, 'sine', 0.25); },
   sleighBells() { for (let i = 0; i < 3; i++) tone(3000 + Math.random() * 1200, i * 0.05, 0.12, 'sine', 0.07); },
+  star() { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.05, 0.45, 'sine', 0.22)); },
   jingle() {
     const n = [659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659];
     n.forEach((f, i) => f && tone(f, i * 0.18, 0.3, 'triangle', 0.35));
